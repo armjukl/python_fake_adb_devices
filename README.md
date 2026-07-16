@@ -42,6 +42,29 @@ python run.py --screenshot .\screen.png
 
 传入 `--port 0` 会由系统分配空闲端口，启动窗口会打印实际地址。该端口是伪设备端口；真实 ADB daemon 仍默认监听本机 `5037`，通常无需修改。
 
+### 让手机 ADB 客户端连接
+
+默认只监听 `127.0.0.1`，手机无法访问。仅在受信任的同一局域网内测试时，使用：
+
+```powershell
+.\启动伪设备.bat --host 0.0.0.0 --allow-lan --port 5555
+ipconfig
+```
+
+从 `ipconfig` 找到电脑的 IPv4 地址，例如 `192.168.1.10`。手机上的 ADB 客户端应连接 `192.168.1.10:5555`，而不是 `127.0.0.1:5555`。本机 daemon 仍会自动通过 `127.0.0.1:5555` 注册该伪设备。
+
+若手机连接超时，检查两台设备是否在同一 Wi-Fi，并允许 Windows 防火墙入站 TCP `5555`。需要时在管理员 PowerShell 中添加临时规则：
+
+```powershell
+New-NetFirewallRule -DisplayName "fake-adb-device test" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 5555
+```
+
+伪设备没有 ADB 认证；局域网内任何能访问该端口的设备都可发起截图和输入命令。测试结束后按 Ctrl+C 停止服务，并删除临时防火墙规则：
+
+```powershell
+Remove-NetFirewallRule -DisplayName "fake-adb-device test"
+```
+
 嵌入其他 Python 程序时，才需要以可编辑模式安装：
 
 ```powershell

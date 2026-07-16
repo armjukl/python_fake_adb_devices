@@ -16,6 +16,7 @@ class AdbDeviceSession:
         backend: DeviceBackend,
         adb_path: str | Path = "adb",
         host: str = "127.0.0.1",
+        connect_host: str | None = None,
         port: int = 5555,
         width: int = 1280,
         height: int = 720,
@@ -24,12 +25,20 @@ class AdbDeviceSession:
         self.adb_path = str(adb_path)
         self.startup_timeout = startup_timeout
         self.server = FakeAdbServer(backend, host, port, width, height)
+        self.connect_host = connect_host or (
+            "127.0.0.1" if host in {"0.0.0.0", "::"} else host
+        )
         self._thread: threading.Thread | None = None
         self._connected = False
 
     @property
     def address(self) -> str:
-        """返回 adb connect 和 adb -s 使用的设备地址。"""
+        """返回本机 adb daemon 连接伪设备使用的地址。"""
+        return f"{self.connect_host}:{self.server.port}"
+
+    @property
+    def listen_address(self) -> str:
+        """返回伪设备实际绑定的监听地址。"""
         return f"{self.server.host}:{self.server.port}"
 
     def start(self) -> None:

@@ -39,6 +39,15 @@ def parse_args() -> argparse.Namespace:
         help="adb.exe 路径，默认使用项目中的 platform-tools/adb.exe",
     )
     parser.add_argument("--host", default="127.0.0.1", help="伪设备监听地址")
+    parser.add_argument(
+        "--connect-host",
+        help="供本机 adb daemon 连接的地址；监听 0.0.0.0 时默认使用 127.0.0.1",
+    )
+    parser.add_argument(
+        "--allow-lan",
+        action="store_true",
+        help="允许监听非本机地址；伪设备没有 ADB 认证，仅用于受信任局域网测试",
+    )
     parser.add_argument("--port", type=int, default=5555, help="伪设备监听端口")
     parser.add_argument("--width", type=int, default=1280, help="设备逻辑宽度")
     parser.add_argument("--height", type=int, default=720, help="设备逻辑高度")
@@ -55,6 +64,8 @@ def main() -> None:
     adb_path = Path(args.adb).expanduser()
     if not adb_path.is_file():
         raise FileNotFoundError(f"找不到 adb.exe: {adb_path}")
+    if args.host not in {"127.0.0.1", "localhost", "::1"} and not args.allow_lan:
+        raise ValueError("监听非本机地址需要显式传入 --allow-lan")
 
     screenshot_path = Path(args.screenshot).expanduser() if args.screenshot else None
     blank_png = build_blank_png(args.width, args.height)
@@ -75,11 +86,14 @@ def main() -> None:
         backend,
         adb_path=adb_path,
         host=args.host,
+        connect_host=args.connect_host,
         port=args.port,
         width=args.width,
         height=args.height,
     ) as device:
-        print(f"伪设备已连接: {device.address}")
+        print(f"本机 ADB 已连接: {device.address}")
+        if args.host in {"0.0.0.0", "::"}:
+            print(f"局域网客户端请连接: <本机局域网 IP>:{device.server.port}")
         print("按 Ctrl+C 停止。")
         try:
             while True:
