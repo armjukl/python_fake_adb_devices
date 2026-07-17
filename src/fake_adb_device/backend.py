@@ -8,12 +8,21 @@ from typing import Callable, Literal, Protocol
 class InputAction:
     """由 ADB 输入命令转换得到的宿主程序动作。"""
 
-    kind: Literal["tap", "swipe"]
-    start_x: int
-    start_y: int
+    kind: Literal["tap", "swipe", "keyevent", "text"]
+    start_x: int | None = None
+    start_y: int | None = None
     end_x: int | None = None
     end_y: int | None = None
     duration_ms: int = 0
+    value: str | None = None
+
+
+@dataclass(frozen=True)
+class AppLaunchRequest:
+    """由 ``am start`` 或 ``monkey`` 触发的 Android 包启动请求。"""
+
+    package_name: str
+    command: str
 
 
 class DeviceBackend(Protocol):
@@ -24,6 +33,13 @@ class DeviceBackend(Protocol):
 
     def dispatch_input(self, action: InputAction) -> None:
         """接收一次点击或拖动动作。"""
+
+
+class AppLaunchBackend(Protocol):
+    """可选的应用启动回调接口。"""
+
+    def dispatch_app_launch(self, request: AppLaunchRequest) -> None:
+        """接收 Android 包启动请求。"""
 
 
 class CallbackBackend:

@@ -2,6 +2,8 @@
 
 `fake-adb-device` 是一个最小化的本地 ADB 设备服务端。它不依赖浏览器、MaaCore 或具体游戏，只把 ADB 的截图、点击和拖动请求转交给调用方提供的回调。
 
+启动器会在终端输出所有客户端请求，包括成功的 shell/exec 命令、未知命令、未实现服务、格式错误的 `input` 命令与 Sync 文件操作。未知或错误请求会获得兼容的空响应或失败响应，不会令伪设备服务崩溃。
+
 启动时可由真实 `adb.exe` daemon 注册为一台网络设备。因此任意兼容 ADB 的客户端都能通过常规 `adb connect`、`adb shell`、`adb exec-out` 命令访问它。
 
 ## 适用场景
@@ -26,6 +28,29 @@ python run.py --screenshot .\screen.png
 
 将实际 PNG 路径传入 `--screenshot` 后，每次截图请求都会读取该文件。输入命令会打印在启动窗口中；浏览器、桌面程序等宿主集成应使用下文的 Python API。
 
+### 环境变量
+
+以下环境变量均默认关闭：
+
+| 环境变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `FAKE_ADB_DEVICE_ALLOW_LAN` | `0` | 设为 `1`、`true`、`yes` 或 `on` 时，默认监听 `0.0.0.0`，允许局域网客户端连接。 |
+| `FAKE_ADB_DEVICE_RECONNECT_INTERVAL` | `0` | 掉线检查间隔，单位秒。`0` 表示禁用；大于 `0` 时仅在设备从 `adb devices` 消失后重连。 |
+| `FAKE_ADB_DEVICE_PORT` | `5555` | 伪设备监听端口。 |
+| `FAKE_ADB_DEVICE_ADB_DAEMON_PORT` | `5037` | 本机 ADB daemon 端口，伪设备调用的 `adb start-server`、`connect` 和 `devices` 均使用此端口。 |
+
+PowerShell 示例：
+
+```powershell
+$env:FAKE_ADB_DEVICE_ALLOW_LAN = "1"
+$env:FAKE_ADB_DEVICE_RECONNECT_INTERVAL = "2"
+$env:FAKE_ADB_DEVICE_PORT = "5555"
+$env:FAKE_ADB_DEVICE_ADB_DAEMON_PORT = "5037"
+python run.py
+```
+
+命令行参数优先于环境变量：`--allow-lan` / `--no-allow-lan` 覆盖局域网设置，`--reconnect-interval 0` 可明确禁用掉线检查，`--port` 与 `--adb-daemon-port` 分别覆盖两个端口。局域网模式没有 ADB 身份认证，仅应在受信任网络中使用。
+
 ### 设备端口
 
 默认伪设备地址是 `127.0.0.1:5555`。端口被占用时可以指定另一个端口，启动器会自动使用该地址执行 `adb connect`：
@@ -40,7 +65,7 @@ python run.py --screenshot .\screen.png
 .\platform-tools\adb.exe -s 127.0.0.1:5556 shell wm size
 ```
 
-传入 `--port 0` 会由系统分配空闲端口，启动窗口会打印实际地址。该端口是伪设备端口；真实 ADB daemon 仍默认监听本机 `5037`，通常无需修改。
+传入 `--port 0` 会由系统分配空闲端口，启动窗口会打印实际地址。该端口是伪设备端口；真实 ADB daemon 默认监听本机 `5037`，可通过 `FAKE_ADB_DEVICE_ADB_DAEMON_PORT` 或 `--adb-daemon-port` 修改。外部 ADB 客户端使用自定义 daemon 端口时，应添加 `-P <端口>`。
 
 ### 让手机 ADB 客户端连接
 
@@ -198,6 +223,6 @@ ADB 客户端 -> adb daemon -> FakeAdbServer -> DeviceBackend -> 宿主程序回
 
 ## 支持范围
 
-支持 `CNXN`、`OPEN`、`WRTE`、`CLSE` 以及 `shell:`、`exec:`、`exec-out:` 通道中的常见命令：设备属性、`wm size`、`screencap`、`input tap`、`input swipe` 和 `pm path`。
+支持 `CNXN`、`OPEN`、`WRTE`、`CLSE` 以及 `shell:`、`exec:`、`exec-out:` 通道中的常见命令：设备属性、`wm size`、`screencap`、`input tap`、`input swipe`、`input keyevent`、`input text`、`pm path`、`am start` 与 `monkey -p`。同时支持 MaaFramework 需要的持续 `shell cat` 监视连接，以及可安全失败的 `sync:` 文件操作。
 
 它不是完整 `adbd` 实现，不提供安装 APK、文件同步、端口转发或认证服务。
