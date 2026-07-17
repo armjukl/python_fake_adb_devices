@@ -51,6 +51,18 @@ python run.py
 
 命令行参数优先于环境变量：`--allow-lan` / `--no-allow-lan` 覆盖局域网设置，`--reconnect-interval 0` 可明确禁用掉线检查，`--port` 与 `--adb-daemon-port` 分别覆盖两个端口。局域网模式没有 ADB 身份认证，仅应在受信任网络中使用。
 
+### Linux 一键脚本
+
+Linux 下先执行：
+
+```bash
+chmod +x 安装依赖.sh 启动伪设备.sh
+./安装依赖.sh
+./启动伪设备.sh
+```
+
+`安装依赖.sh` 支持 apt、dnf 和 pacman，会安装 `python3` 与 `adb`。`启动伪设备.sh` 顶部集中定义 `ADB_PATH`、设备端口、ADB daemon 端口、局域网开关和掉线检查间隔；直接编辑这些变量即可更改配置。命令行额外参数仍会传递给 `run.py`。
+
 ### 设备端口
 
 默认伪设备地址是 `127.0.0.1:5555`。端口被占用时可以指定另一个端口，启动器会自动使用该地址执行 `adb connect`：
