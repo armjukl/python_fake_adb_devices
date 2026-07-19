@@ -1,10 +1,14 @@
 # fake-adb-device
 
 `fake-adb-device` 是一个最小化的本地 ADB 设备服务端。它不依赖浏览器、MaaCore 或具体游戏，只把 ADB 的截图、点击和拖动请求转交给调用方提供的回调。
+打个比方，fake-adb-devices 就像 “用遥控器操控电视时”，它假装成电视，接受遥控器的指令拿去自己用，并给遥控器希望得到的响应。
 
-启动器会在终端输出所有客户端请求，包括成功的 shell/exec 命令、未知命令、未实现服务、格式错误的 `input` 命令与 Sync 文件操作。未知或错误请求会获得兼容的空响应或失败响应，不会令伪设备服务崩溃。
-
+## 使用示例
 启动时可由真实 `adb.exe` daemon 注册为一台网络设备。因此任意兼容 ADB 的客户端都能通过常规 `adb connect`、`adb shell`、`adb exec-out` 命令访问它。
+![D9mDKNOWvKbyuZU77Y8KSbF8yTWsehGj.webp](https://cdn.nodeimage.com/i/D9mDKNOWvKbyuZU77Y8KSbF8yTWsehGj.webp)
+![NEHEK6sXub4G15eO3mpDj3O2ETfOnhCO.webp](https://cdn.nodeimage.com/i/NEHEK6sXub4G15eO3mpDj3O2ETfOnhCO.webp)
+![pI8sWfwi6GKVc9PCVzXXaVMdhnF6C5U0.webp](https://cdn.nodeimage.com/i/pI8sWfwi6GKVc9PCVzXXaVMdhnF6C5U0.webp)
+启动器会在终端输出所有客户端请求，包括成功的 shell/exec 命令、未知命令、未实现服务、格式错误的 `input` 命令与 Sync 文件操作。未知或错误请求会获得兼容的空响应或失败响应，不会令伪设备服务崩溃。
 
 ## 适用场景
 
