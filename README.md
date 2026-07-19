@@ -4,8 +4,11 @@
 
 打个比方，fake-adb-devices 就像 “用遥控器操控电视时”，它假装成电视，接受遥控器的指令拿去自己用，并给遥控器希望得到的响应。
 
+应用案例[maaframework接入](https://github.com/armjukl/MaaFramework-FakeAdb-CloudGame)
+
 ## 实现原理
-先用真实`adb.exe`启动服务器 由这个真daemon 注册为一台网络设备。因此任意兼容 ADB 的客户端都能通过常规 `adb connect`、`adb shell`、`adb exec-out` 命令访问它。但因断连后注册就失效了，客户端将无法再次连接设备，所以我们还提供定时掉线检查，一旦掉线可自动再次注册，方便重新连接
+详情参考[技术实现细节](https://github.com/armjukl/python_fake_adb_devices/blob/master/docs/Analyze.md)
+先用真实`adb.exe`启动服务器 由这个真daemon 注册为一台网络设备。因此任意兼容 ADB 的客户端都能通过常规 `adb connect`、`adb shell`、`adb exec-out` 命令访问它。但因adb特性断连后注册就失效了，客户端将无法再次连接设备，所以我们还提供定时掉线检查，一旦掉线可自动再次注册，方便重新连接
 ![D9mDKNOWvKbyuZU77Y8KSbF8yTWsehGj.webp](https://cdn.nodeimage.com/i/D9mDKNOWvKbyuZU77Y8KSbF8yTWsehGj.webp)
 ![NEHEK6sXub4G15eO3mpDj3O2ETfOnhCO.webp](https://cdn.nodeimage.com/i/NEHEK6sXub4G15eO3mpDj3O2ETfOnhCO.webp)
 ![pI8sWfwi6GKVc9PCVzXXaVMdhnF6C5U0.webp](https://cdn.nodeimage.com/i/pI8sWfwi6GKVc9PCVzXXaVMdhnF6C5U0.webp)
