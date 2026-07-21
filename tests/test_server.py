@@ -25,6 +25,12 @@ class FakeAdbServerTests(unittest.TestCase):
     def test_common_maafw_commands_are_handled(self) -> None:
         self.assertEqual(self.server.execute_command("wm size"), b"Physical size: 1280x720\n")
         self.assertEqual(self.server.execute_command("getprop ro.product.cpu.abi"), b"x86_64\n")
+        self.assertEqual(self.server.execute_command("getprop ro.product.brand"), b"FakeAdbDevice\n")
+        self.assertEqual(
+            self.server.execute_command("getprop | grep ro.product.brand"),
+            b"[ro.product.brand]: [FakeAdbDevice]\n",
+        )
+        self.assertEqual(self.server.execute_command("getprop sys.tencent.imei"), b"")
         self.assertEqual(self.server.execute_command("pm path com.example.game"), b"package:/data/app/com.example.game/base.apk\n")
         self.assertEqual(self.server.execute_command("input tap 4 5"), b"")
         self.assertEqual(self.server.execute_command("input keyevent 4"), b"")
